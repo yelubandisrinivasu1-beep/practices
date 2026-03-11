@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopping Cart Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: green;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 520px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 22%;
+            padding: 8px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 14px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .remove-btn {
+            background: red;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        #itemsList {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            color: green;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Shopping Cart Calculator</h2>
+
+    <input type="text" id="name" placeholder="Item Name">
+    <input type="text" id="price" placeholder="Price">
+    <input type="number" id="quantity" placeholder="Quantity">
+    <input type="number" id="discount" placeholder="Discount %">
+
+    <br>
+    <button onclick="addItem()">Add Item</button>
+    <button onclick="calculateTotal()">Calculate Total</button>
+
+    <div id="itemsList"></div>
+    <div id="result"></div>
+</div>
+
+<script>
+    let cart = [];
+
+    function addItem() {
+        let name = document.getElementById("name").value.trim();
+        let price = parseFloat(document.getElementById("price").value);
+        let quantity = parseInt(document.getElementById("quantity").value);
+        let discount = parseFloat(document.getElementById("discount").value);
+        let resultDiv = document.getElementById("result");
+
+        if (name === "" || isNaN(price) || isNaN(quantity) || isNaN(discount)) {
+            resultDiv.innerHTML = "Please enter valid details!";
+            resultDiv.className = "error";
+            return;
+        }
+
+        if (price <= 0 || quantity <= 0 || discount < 0) {
+            resultDiv.innerHTML = "Price & quantity must be positive!";
+            resultDiv.className = "error";
+            return;
+        }
+
+        cart.push({
+            name: name,
+            price: price,
+            quantity: quantity,
+            discount: discount
+        });
+
+        displayItems();
+
+        resultDiv.innerHTML = "";
+
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("quantity").value = "";
+        document.getElementById("discount").value = "";
+    }
+
+    function displayItems() {
+        let itemsDiv = document.getElementById("itemsList");
+        itemsDiv.innerHTML = "";
+
+        cart.forEach(function(item, index) {
+            itemsDiv.innerHTML += `
+                <div class="item">
+                    <strong>${item.name}</strong> -
+                    ₹${item.price} × ${item.quantity}
+                    (Discount: ${item.discount}%)
+                    <button class="remove-btn" onclick="removeItem(${index})">
+                        Remove
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        displayItems();
+        document.getElementById("result").innerHTML = "";
+    }
+
+    function calculateTotal() {
+
+        if (cart.length === 0) {
+            document.getElementById("result").innerHTML = "Cart is empty!";
+            document.getElementById("result").className = "error";
+            return;
+        }
+
+        let total = cart.reduce(function(sum, item) {
+
+            let itemTotal = item.price * item.quantity;
+            let discountAmount = (item.discount / 100) * itemTotal;
+            let finalPrice = itemTotal - discountAmount;
+
+            return sum + finalPrice;
+
+        }, 0);
+
+        document.getElementById("result").innerHTML =
+            "Final Cart Total: ₹" + total.toFixed(2);
+
+        document.getElementById("result").className = "";
+    }
+</script>
+
+</body>
+</html>

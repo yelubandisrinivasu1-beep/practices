@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> Todo list</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+
+        .box {
+            width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 70%;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 10px;
+            margin: 4px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #eee;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .msg {
+            margin-top: 10px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Todo Application</h2>
+
+    <button onclick="getTodos()">Load Todos</button>
+    <br><br>
+
+    <input type="text" id="todoInput" placeholder="Enter new todo">
+    <button onclick="addNewTodo()">Add</button>
+
+    <ul id="todoContainer"></ul>
+
+    <div class="msg" id="message"></div>
+</div>
+
+<script>
+
+const url = "https://jsonplaceholder.typicode.com/todos";
+
+async function getTodos() {
+    try {
+        const res = await fetch(url + "?_limit=5");
+        const todos = await res.json();
+
+        const container = document.getElementById("todoContainer");
+        container.innerHTML = "";
+
+        todos.forEach(todo => {
+            showTodo(todo);
+        });
+
+        showMessage("Todos loaded successfully!");
+    } catch (err) {
+        console.log("Error:", err);
+    }
+}
+
+async function addNewTodo() {
+    const input = document.getElementById("todoInput");
+    const title = input.value.trim();
+
+    if (title === "") {
+        alert("Please enter something");
+        return;
+    }
+
+    const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            title: title,
+            completed: false
+        })
+    });
+
+    const newTodo = await res.json();
+    showTodo(newTodo);
+
+    input.value = "";
+    showMessage("New todo added!");
+}
+
+async function updateStatus(id, currentStatus, li) {
+
+    await fetch(url + "/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            completed: !currentStatus
+        })
+    });
+
+    li.classList.toggle("done");
+    showMessage("Todo updated!");
+}
+
+async function removeTodo(id, li) {
+
+    await fetch(url + "/" + id, {
+        method: "DELETE"
+    });
+
+    li.remove();
+    showMessage("Todo deleted!");
+}
+
+function showTodo(todo) {
+
+    const li = document.createElement("li");
+    li.textContent = todo.title;
+
+    if (todo.completed) {
+        li.classList.add("done");
+    }
+
+    const updateBtn = document.createElement("button");
+    updateBtn.textContent = "Update";
+    updateBtn.onclick = () => updateStatus(todo.id, todo.completed, li);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => removeTodo(todo.id, li);
+
+    li.appendChild(updateBtn);
+    li.appendChild(deleteBtn);
+
+    document.getElementById("todoContainer").appendChild(li);
+}
+
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+</script>
+
+</body>
+</html>

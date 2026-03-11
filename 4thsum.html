@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Factorial Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: green;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 350px;
+        }
+
+        input {
+            width: 80%;
+            padding: 8px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 16px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Factorial Calculator</h2>
+
+        <input type="number" id="number" placeholder="Enter a number" />
+        <br>
+        <button onclick="calculateFactorial()">Calculate</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function calculateFactorial() {
+
+            let inputField = document.getElementById("number");
+            let resultDiv = document.getElementById("result");
+            let value = inputField.value.trim();
+
+            // 1️⃣ Empty check
+            if (value === "") {
+                resultDiv.innerHTML = "Please enter a number!";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 2️⃣ Convert to number
+            let num = Number(value);
+
+            // 3️⃣ Check if integer
+            if (!Number.isInteger(num)) {
+                resultDiv.innerHTML = "Only whole numbers are allowed!";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 4️⃣ Negative check
+            if (num < 0) {
+                resultDiv.innerHTML = "Negative numbers are not allowed!";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 5️⃣ Limit large numbers (JS limit safety)
+            if (num > 170) {
+                resultDiv.innerHTML = "Number too large! Please enter 170 or below.";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 6️⃣ Iterative factorial (safer than recursion)
+            let factorial = 1;
+
+            for (let i = 1; i <= num; i++) {
+                factorial *= i;
+            }
+
+            resultDiv.innerHTML = 
+                "Factorial of " + num + " is: " + factorial;
+
+            resultDiv.className = "success";
+        }
+    </script>
+
+</body>
+</html>

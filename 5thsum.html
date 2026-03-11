@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Remove Duplicates</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: green;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 400px;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 16px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Remove Duplicates from Array</h2>
+
+        <input type="text" id="arrayInput" 
+               placeholder="Enter numbers separated by commas (e.g., 1,2,3,2)" />
+        <br>
+        <button onclick="removeDuplicates()">Remove Duplicates</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function removeDuplicates() {
+
+            let inputField = document.getElementById("arrayInput");
+            let resultDiv = document.getElementById("result");
+            let input = inputField.value.trim();
+
+            // 1️⃣ Empty check
+            if (input === "") {
+                resultDiv.innerHTML = "Please enter some numbers!";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 2️⃣ Validate format (only numbers and commas allowed)
+            let pattern = /^-?\d+(\s*,\s*-?\d+)*$/;
+
+            if (!pattern.test(input)) {
+                resultDiv.innerHTML = "Invalid format! Enter numbers separated by commas only.";
+                resultDiv.className = "error";
+                return;
+            }
+
+            // 3️⃣ Convert to array of numbers
+            let arr = input.split(",").map(num => Number(num.trim()));
+
+            // 4️⃣ Remove duplicates
+            let unique = arr.filter(function(value, index, self) {
+                return self.indexOf(value) === index;
+            });
+
+            resultDiv.innerHTML =
+                "Unique Array: " + unique.join(", ");
+
+            resultDiv.className = "success";
+        }
+    </script>
+
+</body>
+</html>

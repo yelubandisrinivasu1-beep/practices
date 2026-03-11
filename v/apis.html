@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+
+        .box {
+            width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        input {
+            padding: 6px;
+            margin: 4px;
+        }
+
+        button {
+            padding: 5px 10px;
+            margin: 4px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            background-color: chocolate;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        /* Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 350px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+
+<h2>Employee Management System</h2>
+
+<form id="empForm">
+
+<input type="number" id="id" placeholder="ID" required min="1">
+
+<input type="text" id="name" placeholder="Name"
+       required
+       pattern="^[A-Za-z ]{3,30}$">
+
+<input type="text" id="role" placeholder="Role"
+       required
+       pattern="^[A-Za-z ]{3,30}$">
+
+<input type="text" id="qualification" placeholder="Qualification"
+       required
+       pattern="^[A-Za-z. ]{2,20}$">
+
+<input type="number" id="salary" placeholder="Salary"
+       required
+       min="1000">
+
+<button type="submit">Add Employee</button>
+
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Qualification</th>
+            <th>Salary</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="empTable"></tbody>
+</table>
+
+</div>
+
+<!-- EDIT POPUP -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h3>Edit Employee</h3>
+
+    <input type="text" id="editName" placeholder="Name"><br>
+    <input type="text" id="editRole" placeholder="Role"><br>
+    <input type="text" id="editQualification" placeholder="Qualification"><br>
+    <input type="number" id="editSalary" placeholder="Salary"><br><br>
+
+    <button onclick="saveEdit()">Save</button>
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+
+let employees = [
+    { id: 101, name: "Prasad", role: "Sales Manager", qualification: "MBA", salary: 70000 },
+    { id: 102, name: "Surekha", role: "UI Developer", qualification: "BTech", salary: 50000 },
+    { id: 103, name: "vamsi", role: "ux developer", qualification: "BTech", salary: 40000 },
+    { id: 104, name: "rohit", role: "front end architect", qualification: "mca", salary: 40000 },
+    { id: 105, name: "srinivasu", role: "web designer", qualification: "BTech", salary: 30000 }
+
+];
+
+let table = document.getElementById("empTable");
+let editId = null;
+
+/* Prevent page refresh */
+document.getElementById("empForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    addEmployee();
+});
+
+function loadEmployees() {
+    table.innerHTML = "";
+
+    employees.forEach(emp => {
+        table.innerHTML += `
+        <tr>
+            <td>${emp.id}</td>
+            <td>${emp.name}</td>
+            <td>${emp.role}</td>
+            <td>${emp.qualification}</td>
+            <td>${emp.salary.toFixed(2)}</td>
+            <td>
+                <button onclick="openEdit(${emp.id})">Edit</button>
+                <button onclick="deleteEmployee(${emp.id})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+/* ADD EMPLOYEE */
+function addEmployee() {
+
+    let id = Number(document.getElementById("id").value);
+    let name = document.getElementById("name").value.trim();
+    let role = document.getElementById("role").value.trim();
+    let qualification = document.getElementById("qualification").value.trim();
+    let salary = Number(document.getElementById("salary").value);
+
+    if (!id || !name || !role || !qualification || !salary) {
+        alert("Fill all fields");
+        return;
+    }
+
+    let exists = employees.some(e => e.id === id);
+    if (exists) {
+        alert("ID already exists");
+        return;
+    }
+
+    employees.push({ id, name, role, qualification, salary });
+
+    clearInputs();
+    loadEmployees();
+}
+
+/* OPEN EDIT POPUP */
+function openEdit(id) {
+
+    let emp = employees.find(e => e.id === id);
+    editId = id;
+
+    document.getElementById("editName").value = emp.name;
+    document.getElementById("editRole").value = emp.role;
+    document.getElementById("editQualification").value = emp.qualification;
+    document.getElementById("editSalary").value = emp.salary;
+
+    document.getElementById("editModal").style.display = "flex";
+}
+
+/* SAVE EDIT */
+function saveEdit() {
+
+    let name = document.getElementById("editName").value.trim();
+    let role = document.getElementById("editRole").value.trim();
+    let qualification = document.getElementById("editQualification").value.trim();
+    let salary = Number(document.getElementById("editSalary").value);
+
+    if (!name || !role || !qualification || !salary) {
+        alert("Fill all fields");
+        return;
+    }
+
+    let emp = employees.find(e => e.id === editId);
+
+    emp.name = name;
+    emp.role = role;
+    emp.qualification = qualification;
+    emp.salary = salary;
+
+    closeModal();
+    loadEmployees();
+}
+
+/* CLOSE POPUP */
+function closeModal(){
+    document.getElementById("editModal").style.display = "none";
+}
+
+/* DELETE EMPLOYEE */
+function deleteEmployee(id){
+    employees = employees.filter(e => e.id !== id);
+    loadEmployees();
+}
+
+function clearInputs(){
+    document.getElementById("id").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("qualification").value = "";
+    document.getElementById("salary").value = "";
+}
+
+loadEmployees();
+
+</script>
+
+</body>
+</html>
